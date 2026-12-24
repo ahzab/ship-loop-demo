@@ -5,3 +5,5 @@ A deliberately small TypeScript project that [ship-loop](https://github.com/ahza
 ```sh
 npm ci && npm run typecheck && npm test
 ```
+
+`npm run build` writes a static page with a sample invoice to `dist/`. Serve that directory over HTTP to view it: browsers do not load modules from `file://`.
