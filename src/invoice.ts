@@ -41,12 +41,17 @@ function csvField(value: string): string {
   return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
+/** Prefix text a spreadsheet could run as a formula with a single quote (CSV injection). */
+function neutralizeFormula(text: string): string {
+  return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+}
+
 /** Invoice as RFC 4180 CSV (CRLF line breaks), ending with subtotal, tax and total rows. */
 export function toCsv(inv: Invoice): string {
   const rows = [
     ["description", "quantity", "unit", "line_total"],
     ...inv.items.map((i) => [
-      csvField(i.description),
+      csvField(neutralizeFormula(i.description)),
       String(i.quantity),
       decimalCents(i.unitCents),
       decimalCents(i.quantity * i.unitCents),

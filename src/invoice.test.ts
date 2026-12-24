@@ -58,4 +58,42 @@ describe("toCsv", () => {
     expect(csv).toContain('\r\n"Line one\nline two",1,1.00,1.00\r\n');
     expect(csv).toContain("\r\nPlain,1,1.00,1.00\r\n");
   });
+
+  const rowFor = (description: string) => {
+    const csv = toCsv({ ...inv, items: [{ description, quantity: 1, unitCents: 100 }] });
+    return csv.slice(csv.indexOf("\r\n") + 2, csv.indexOf("\r\nsubtotal,"));
+  };
+
+  it("prefixes descriptions that could run as formulas with a single quote", () => {
+    expect(rowFor("=1+1")).toBe("'=1+1,1,1.00,1.00");
+    expect(rowFor("+1")).toBe("'+1,1,1.00,1.00");
+    expect(rowFor("-1")).toBe("'-1,1,1.00,1.00");
+    expect(rowFor("@SUM(A1)")).toBe("'@SUM(A1),1,1.00,1.00");
+    expect(rowFor("\t=1+1")).toBe("'\t=1+1,1,1.00,1.00");
+    expect(rowFor("\r=1+1")).toBe('"\'\r=1+1",1,1.00,1.00');
+  });
+
+  it("applies RFC 4180 quoting after the single quote is added", () => {
+    expect(rowFor('=HYPERLINK("http://example.test","Open")')).toBe(
+      '"\'=HYPERLINK(""http://example.test"",""Open"")",1,1.00,1.00',
+    );
+  });
+
+  it("leaves negative amounts unprefixed in the money columns", () => {
+    const csv = toCsv({ ...inv, items: [{ description: "-Refund", quantity: 1, unitCents: -1_000 }] });
+    expect(lines(csv).slice(1)).toEqual([
+      "'-Refund,1,-10.00,-10.00",
+      "subtotal,,,-10.00",
+      "tax,,,-2.00",
+      "total,,,-12.00",
+      "",
+    ]);
+  });
+
+  it("writes other descriptions exactly as before", () => {
+    expect(rowFor("")).toBe(",1,1.00,1.00");
+    expect(rowFor("A=B + C - D @ E\tF")).toBe("A=B + C - D @ E\tF,1,1.00,1.00");
+    expect(rowFor("'quoted'")).toBe("'quoted',1,1.00,1.00");
+    expect(rowFor('Say "=1", twice')).toBe('"Say ""=1"", twice",1,1.00,1.00');
+  });
 });
