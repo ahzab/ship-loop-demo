@@ -35,6 +35,13 @@ describe("renderInvoice", () => {
     expect(summary).toContain("Total <strong>€462.60</strong>");
   });
 
+  it("rounds line amounts like the subtotal and the CSV", () => {
+    const items = [{ description: "Fabric", quantity: 0.7, unitCents: 165 }];
+    const html = rows(renderInvoice({ ...inv, items }));
+    expect(html).toContain("Fabric|0.7|€1.65|€1.16");
+    expect(html).toContain("Subtotal|€1.16");
+  });
+
   it("escapes item descriptions, the customer name and the invoice number", () => {
     const hostile = `<img src=x onerror="alert('1')"> & co`;
     const escaped = "&lt;img src=x onerror=&quot;alert(&#39;1&#39;)&quot;&gt; &amp; co";

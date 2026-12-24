@@ -1,4 +1,4 @@
-import { formatCents, subtotalCents, taxCents, totalCents, type Invoice } from "../src/invoice.js";
+import { formatCents, lineTotalCents, subtotalCents, taxCents, totalCents, type Invoice } from "../src/invoice.js";
 
 const ENTITIES: Record<string, string> = {
   "&": "&amp;",
@@ -32,7 +32,7 @@ export function renderInvoice(inv: Invoice): string {
         <th scope="row">${escapeHtml(i.description)}</th>
         <td>${i.quantity}</td>
         <td>${formatCents(i.unitCents)}</td>
-        <td>${formatCents(i.quantity * i.unitCents)}</td>
+        <td>${formatCents(lineTotalCents(i))}</td>
       </tr>`,
   );
 
