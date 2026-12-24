@@ -37,8 +37,11 @@ export function renderInvoice(inv: Invoice): string {
   );
 
   return `
-  <h1>Invoice ${escapeHtml(inv.number)}</h1>
-  <p>Billed to <strong>${escapeHtml(inv.customer)}</strong></p>
+  <header class="summary">
+    <h1>Invoice ${escapeHtml(inv.number)}</h1>
+    <p class="customer">Billed to <strong>${escapeHtml(inv.customer)}</strong></p>
+    <p class="amount">Total <strong>${formatCents(totalCents(inv))}</strong></p>
+  </header>
   <table>
     <caption>Line items</caption>
     <thead>
