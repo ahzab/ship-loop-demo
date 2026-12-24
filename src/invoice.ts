@@ -13,8 +13,18 @@ export interface Invoice {
   taxRate: number;
 }
 
+/**
+ * Line total rounded to the nearest cent. Halves round away from zero, so a refund cancels its charge.
+ * toPrecision drops float noise first: 1.005 * 100 is 100.49999999999999, but means 100.5.
+ */
+export function lineTotalCents(item: LineItem): number {
+  const exact = Number((item.quantity * item.unitCents).toPrecision(15));
+  return Math.sign(exact) * Math.round(Math.abs(exact));
+}
+
+/** Sum of the rounded line totals, so the lines always add up to it. */
 export function subtotalCents(inv: Invoice): number {
-  return inv.items.reduce((sum, i) => sum + i.quantity * i.unitCents, 0);
+  return inv.items.reduce((sum, i) => sum + lineTotalCents(i), 0);
 }
 
 export function taxCents(inv: Invoice): number {
@@ -49,7 +59,7 @@ export function toCsv(inv: Invoice): string {
       csvField(i.description),
       String(i.quantity),
       decimalCents(i.unitCents),
-      decimalCents(i.quantity * i.unitCents),
+      decimalCents(lineTotalCents(i)),
     ]),
     ["subtotal", "", "", decimalCents(subtotalCents(inv))],
     ["tax", "", "", decimalCents(taxCents(inv))],
