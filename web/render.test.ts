@@ -30,6 +30,11 @@ describe("renderInvoice", () => {
     ]);
   });
 
+  it("leads with the total, above the line items", () => {
+    const [summary] = renderInvoice(inv).split("<table>");
+    expect(summary).toContain("Total <strong>€462.60</strong>");
+  });
+
   it("escapes item descriptions, the customer name and the invoice number", () => {
     const hostile = `<img src=x onerror="alert('1')"> & co`;
     const escaped = "&lt;img src=x onerror=&quot;alert(&#39;1&#39;)&quot;&gt; &amp; co";
